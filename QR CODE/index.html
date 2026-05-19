@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ICA Academy - عرض العيد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: #070d1a;
+      font-family: 'Sora', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    canvas#starCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .bg-orb1 { width: 500px; height: 500px; background: #1a6fff; top: -150px; left: -150px; }
+    .bg-orb2 { width: 400px; height: 400px; background: #4dbfff; bottom: -100px; right: -100px; }
+    .bg-orb3 { width: 250px; height: 250px; background: #1a6fff; top: 50%; left: 50%; transform: translate(-50%,-50%); }
+
+    .card {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(77,191,255,0.15);
+      border-radius: 28px;
+      padding: 2.5rem 2rem;
+      max-width: 480px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .logo-img {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      border-radius: 20px;
+      margin-bottom: 0.5rem;
+    }
+
+    .brand-name {
+      font-family: 'Sora', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 3px;
+      color: #4dbfff;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0.8;
+    }
+
+    .eid-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(77,191,255,0.1);
+      border: 1px solid rgba(77,191,255,0.25);
+      border-radius: 100px;
+      padding: 6px 18px;
+      font-size: 14px;
+      color: #4dbfff;
+      margin-bottom: 1.2rem;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 600;
+    }
+
+    .main-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+      direction: rtl;
+    }
+
+    .subtitle {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 16px;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 1.5rem;
+      line-height: 1.7;
+      direction: rtl;
+    }
+
+    .track-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .chip {
+      background: rgba(77,191,255,0.07);
+      border: 1px solid rgba(77,191,255,0.15);
+      border-radius: 100px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 500;
+    }
+
+    .code-input {
+      background: rgba(255,255,255,0.06);
+      border: 1.5px solid rgba(77,191,255,0.2);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: 22px;
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      letter-spacing: 6px;
+      color: #ffffff;
+      text-align: center;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+      width: 100%;
+      margin-bottom: 12px;
+      direction: ltr;
+    }
+
+    .code-input::placeholder {
+      font-size: 13px;
+      letter-spacing: 2px;
+      color: rgba(255,255,255,0.2);
+      font-weight: 400;
+    }
+
+    .code-input:focus {
+      border-color: #4dbfff;
+      background: rgba(77,191,255,0.07);
+    }
+
+    .submit-btn {
+      background: linear-gradient(135deg, #1a6fff 0%, #4dbfff 100%);
+      border: none;
+      border-radius: 14px;
+      padding: 16px;
+      font-size: 16px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s, transform 0.15s;
+      letter-spacing: 0.5px;
+    }
+
+    .submit-btn:hover { opacity: 0.88; transform: translateY(-2px); }
+    .submit-btn:active { transform: scale(0.98); }
+
+    .error-msg {
+      display: none;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14px;
+      color: #ff6b6b;
+      background: rgba(255,107,107,0.08);
+      border: 1px solid rgba(255,107,107,0.2);
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 10px;
+      direction: rtl;
+    }
+
+    .error-msg.show { display: block; }
+
+    .hint-text {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 13px;
+      color: rgba(255,255,255,0.25);
+      margin-top: 1.5rem;
+      direction: rtl;
+    }
+
+    /* Popup */
+    .popup-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7,13,26,0.9);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .popup-overlay.show { display: flex; }
+
+    .popup-box {
+      background: linear-gradient(160deg, #0d1a2e 0%, #091426 100%);
+      border: 1px solid rgba(77,191,255,0.3);
+      border-radius: 28px;
+      padding: 2.5rem 2rem;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      animation: popIn 0.45s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.65); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    .confetti-row {
+      font-size: 40px;
+      margin-bottom: 0.75rem;
+      animation: floatBounce 1.2s ease-in-out infinite alternate;
+    }
+
+    @keyframes floatBounce {
+      from { transform: translateY(0px); }
+      to   { transform: translateY(-10px); }
+    }
+
+    .popup-title {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 34px;
+      font-weight: 800;
+      color: #4dbfff;
+      margin-bottom: 0.25rem;
+    }
+
+    .popup-discount {
+      font-size: 72px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #1a6fff, #4dbfff, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin: 0.5rem 0 1rem;
+    }
+
+    .popup-detail {
+      font-family: 'Tajawal', sans-serif;
+      font-size: 16px;
+      color: rgba(255,255,255,0.55);
+      direction: rtl;
+      line-height: 1.9;
+      margin-bottom: 1.75rem;
+    }
+
+    .popup-detail strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .popup-code-show {
+      background: rgba(77,191,255,0.08);
+      border: 1px dashed rgba(77,191,255,0.3);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: 'Sora', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #4dbfff;
+      margin-bottom: 1.5rem;
+      direction: ltr;
+    }
+
+    .whatsapp-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: #25D366;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 24px;
+      font-size: 16px;
+      font-family: 'Tajawal', sans-serif;
+      font-weight: 700;
+      color: #ffffff;
+      cursor: pointer;
+      width: 100%;
+      text-decoration: none;
+      transition: opacity 0.2s, transform 0.15s;
+      margin-bottom: 12px;
+    }
+
+    .whatsapp-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+    .whatsapp-btn:active { transform: scale(0.98); }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-size: 14px;
+      font-family: 'Tajawal', sans-serif;
+      color: rgba(255,255,255,0.35);
+      cursor: pointer;
+      width: 100%;
+      transition: opacity 0.2s;
+    }
+
+    .close-btn:hover { opacity: 0.6; }
+
+    .confetti-piece {
+      position: fixed;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 300;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 2rem 1.25rem; }
+      .popup-box { padding: 2rem 1.25rem; }
+      .main-title { font-size: 22px; }
+      .popup-discount { font-size: 60px; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="starCanvas"></canvas>
+  <div class="bg-orb bg-orb1"></div>
+  <div class="bg-orb bg-orb2"></div>
+  <div class="bg-orb bg-orb3"></div>
+
+  <div class="card">
+    <div style="margin-bottom:1.5rem;">
+      <img src="logo.png" class="logo-img" alt="ICA Academy" onerror="this.style.display='none';document.getElementById('fallback').style.display='flex'">
+      <div id="fallback" style="display:none;width:100px;height:100px;margin:0 auto 0.5rem;background:linear-gradient(135deg,#1a6fff,#4dbfff);border-radius:20px;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:#fff;font-family:'Sora',sans-serif;">ICA</div>
+      <div class="brand-name">Infinity Code Academy</div>
+    </div>
+
+    <div class="eid-badge">🌙 عرض العيد الخاص</div>
+
+    <div class="main-title">كسبت هدية العيد! 🎁</div>
+    <div class="subtitle">ادخل الكود اللي ظهرلك على الكارت<br>عشان تشوف جايبلك إيه ✨</div>
+
+    <input type="text" class="code-input" id="codeInput" placeholder="أدخل الكود هنا" maxlength="12" autocomplete="off" spellcheck="false">
+    <button class="submit-btn" onclick="checkCode()">اكتشف جايبلك إيه ✨</button>
+
+    <div class="error-msg" id="errorMsg">كود غلط يا صديقي! 🤔 تأكد من الكود اللي على الكارت</div>
+  </div>
+
+  <!-- Popup -->
+  <div class="popup-overlay" id="popupOverlay">
+    <div class="popup-box">
+      <div class="confetti-row">🎉🎊🥳</div>
+      <div class="popup-title">مبروك عليك!</div>
+      <div class="popup-discount">10%</div>
+      <div class="popup-code-show" id="shownCode">—</div>
+      <div class="popup-detail">
+        خدت <strong>خصم ١٠٪</strong> على <strong>Level 1</strong> من الدبلومة<br>
+        في الـ Track اللي هتختاره 🚀<br><br>
+        ابعت الكود على واتساب دلوقتي<br>عشان تستفيد وتعرف أكتر عن الكورس
+      </div>
+
+      <a id="waBtn" href="https://wa.me/201038862184" target="_blank" class="whatsapp-btn">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        ابعت الكود على واتساب
+      </a>
+      <button class="close-btn" onclick="closePopup()">رجع للصفحة</button>
+    </div>
+  </div>
+
+<script>
+  let qrCodeInstance = null;
+
+  function checkCode() {
+    const input = document.getElementById('codeInput');
+    const val = input.value.trim().toUpperCase();
+    const err = document.getElementById('errorMsg');
+
+    if (!val) {
+      err.textContent = 'ادخل الكود الأول يا صديقي 😊';
+      err.classList.add('show');
+      return;
+    }
+
+    err.classList.remove('show');
+
+    // عرض الكود داخل الـ Popup
+    document.getElementById('shownCode').textContent = val;
+
+    // إنشاء رابط واتساب مع الكود
+    const waText = encodeURIComponent(
+      'مرحبا، معايا الكود: ' + val +
+      ' — عايز أعرف أكتر عن الكورس واستفيد بالخصم 🎉'
+    );
+
+    const waLink =
+      'https://wa.me/201038862184?text=' + waText;
+
+    document.getElementById('waBtn').href = waLink;
+    document.getElementById('popupOverlay').classList.add('show');
+
+    fireConfetti();
+  }
+</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</body>
+</html>
